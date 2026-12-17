@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reserva</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0c0d11;--card:#14161c;--line:#22252e;--ink:#f5f6fa;--mut:#8a8f9e;--acc:#7b7cff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -54,10 +54,16 @@ input{background:var(--card)}.done{border-color:#2ed5a077;box-shadow:inset 0 1px
 .page>.r{flex-wrap:wrap;margin-bottom:14px}
 @media(max-width:620px){.page>.r{display:grid;grid-template-columns:1fr auto auto auto;gap:6px}.page>.r button{min-height:38px;padding:6px 10px;font-size:12px}.page>.r span:last-child{display:contents}.pill{max-width:none;padding:6px 10px;font-size:11px}.hero .seg button{padding:6px 0;min-width:0;font-size:13px}.hero{padding:18px}.hero .seg{overflow:visible}}
 .ico img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}.ico svg{width:100%;height:100%}.pi{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:8px;color:#fff;font-size:12px;font-weight:700;vertical-align:middle}.gain{color:#2ed5a0}
+body{font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;font-feature-settings:"tnum";letter-spacing:-.005em}h1,.big{font-weight:800;letter-spacing:-.04em}h2{font-weight:700}
+.cl{display:inline-flex;vertical-align:middle;margin-right:8px;flex:none}.cl svg,.ico em svg{width:100%;height:100%;display:block}.nm{display:flex;align-items:center}
+.ico em{background:var(--inner)!important;overflow:hidden;width:16px;height:16px;right:-4px;bottom:-3px;padding:0}.pos{justify-content:flex-start;gap:12px}.pos .ico{width:34px;height:34px}.pos .right{margin-left:auto}.grow{flex:1;min-width:0}
+.stats b{font-size:19px;white-space:nowrap}.stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.empty{position:relative;height:230px}.empty svg{position:absolute;inset:0;width:100%;height:100%}.empty span{position:relative;z-index:1}
+.sk{min-height:220px;animation:sk 1.4s ease-in-out infinite;background:linear-gradient(100deg,var(--g3) 30%,var(--g1) 50%,var(--g3) 70%);background-size:200% 100%}@keyframes sk{to{background-position:-200% 0}}
 </style>
-<span class="ver">v7 · DeFi y logos</span><nav id="nav"></nav><div class="page"><div class="r"><span class="pill" id="st" role="status">Pendiente</span><span><button id="theme"></button> <button id="eye">Ocultar</button> <button id="ref">Actualizar</button></span></div>
+<span class="ver">v8 · Bitcoin, cadenas y diagnóstico</span><nav id="nav"></nav><div class="page"><div class="r"><span class="pill" id="st" role="status">Pendiente</span><span><button id="theme"></button> <button id="eye">Ocultar</button> <button id="ref">Actualizar</button></span></div>
 <main id="out"></main>
-<div id="form" hidden class="card"><b>Añadir wallet</b><input id="addr" placeholder="Dirección pública (EVM o Solana)" autocomplete="off"><input id="lab" placeholder="Nombre"><button id="add">Añadir wallet</button><p id="err" role="alert"></p><label>Objetivo en dólares<input id="goal" inputmode="numeric"></label><label>Hitos separados por comas<input id="ms"></label><h2>Tus datos</h2><button id="csv">Exportar activos (CSV)</button> <button id="bak">Guardar copia</button> <label>Restaurar copia<input id="res" type="file" accept=".json"></label></div></div>
+<div id="form" hidden class="card"><b>Añadir wallet</b><input id="addr" placeholder="Dirección pública (EVM, Solana o Bitcoin)" autocomplete="off"><input id="lab" placeholder="Nombre"><button id="add">Añadir wallet</button><p id="err" role="alert"></p><label>Objetivo en dólares<input id="goal" inputmode="numeric"></label><label>Hitos separados por comas<input id="ms"></label><h2>Tus datos</h2><button id="csv">Exportar activos (CSV)</button> <button id="bak">Guardar copia</button> <label>Restaurar copia<input id="res" type="file" accept=".json"></label></div></div>
 <script>(function(g){
 const ZERO='0x0000000000000000000000000000000000000000';
 const V=(cat,issuer,list)=>list.split(' ').map(k=>[k.toLowerCase(),{cat,issuer}]);
@@ -77,11 +83,12 @@ const VERIFIED=Object.fromEntries([
 ...V('Acciones tokenizadas','Coinbase Tokenized Equities','8453:0xb20000000000000000000016e38fd364d271ba28')]);
 function checkInput(s){
   s=String(s).trim();
-  if(/^(0x)?[0-9a-fA-F]{64}$/.test(s)||/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(s)||[12,15,18,21,24].includes(s.split(/\s+/).length))
+  if(/^(0x)?[0-9a-fA-F]{64}$/.test(s)||/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(s)||/^[5KL][1-9A-HJ-NP-Za-km-z]{50,51}$/.test(s)||/^[xyzt]prv[1-9A-HJ-NP-Za-km-z]{100,}/.test(s)||[12,15,18,21,24].includes(s.split(/\s+/).length))
     return {ok:false,secret:true,error:'Esto parece una clave privada o frase semilla. No la compartas nunca. No se ha guardado.'};
   if(/^0x[0-9a-fA-F]{40}$/.test(s))return {ok:true,address:s.toLowerCase()};
+  if(/^bc1[ac-hj-np-z02-9]{11,71}$/.test(s.toLowerCase()))return {ok:true,address:s.toLowerCase(),btc:true};
   if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s))return {ok:true,address:s,sol:true};
-  return {ok:false,error:'Introduce una dirección pública EVM o Solana.'};
+  return {ok:false,error:'Introduce una dirección pública EVM, Solana o Bitcoin (bc1…).'};
 }
 // balances: respuesta de LI.FI; prices: {"cadena:contrato": número}
 function aggregate(wallets,prices){
@@ -126,7 +133,7 @@ const usd=n=>S.hide?'••••':n.toLocaleString('es-ES',{style:'currency',cu
 const sig=()=>'v4'+S.wallets.filter(w=>w.counting!==false).map(w=>w.address).sort().join();
 const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error(r.status);return r.json()};
 let busy=false,range=5;
-const SOL=1151111081099710,IDS={[SOL]:'solana',137:'polygon-ecosystem-token',143:'monad',146:'sonic-3'};
+const SOL=1151111081099710,IDS={[SOL]:'solana',137:'polygon-ecosystem-token',143:'monad',146:'sonic-3',20000000000001:'bitcoin'};
 const KNOWN=[[143,'YT-shMON','0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13'],[143,'WETH','0xee8c0e9f1bffb4eb878d8f15f368a02a35481242'],[143,'USDC','0x754704bc059f8c67012fed69bc8a327a5aafb603'],[143,'XAUt0','0x01bff41798a0bcf287b996046ca68b395dbc1071'],[143,'TSLAx','0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0'],[143,'SPCXx','0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28'],[143,'ANTx','0x909369940f22dc1c143ac78753a33f41597138b1'],[8453,'SOL','0x311935cd80b76769bf2ecc9d8ab7635b2139cf82'],[8453,'ANTc','0xb20000000000000000000016e38fd364d271ba28']];
 const URLS={143:'https://rpc.monad.xyz',146:'https://rpc.soniclabs.com',8453:'https://base-rpc.publicnode.com'};
 const pad=x=>BigInt(x).toString(16).padStart(64,'0'),ec=(c,to,data)=>rpc(URLS[c],'eth_call',[{to,data},'latest']),word=(h,i)=>BigInt('0x'+h.slice(2+i*64,66+i*64));
@@ -170,57 +177,56 @@ const READ={
     return out}
 };
 const EXTRA=[[137,'POL','https://polygon-bor-rpc.publicnode.com'],[143,'MON','https://rpc.monad.xyz'],[146,'S','https://rpc.soniclabs.com']];
-const NET={1:'Ethereum',10:'Optimism',56:'BNB Chain',137:'Polygon',143:'Monad',146:'Sonic',8453:'Base',42161:'Arbitrum',[SOL]:'Solana'};
+const NET={20000000000001:'Bitcoin',43114:'Avalanche',100:'Gnosis',59144:'Linea',534352:'Scroll',324:'zkSync Era',81457:'Blast',5000:'Mantle',80094:'Berachain',130:'Unichain',1:'Ethereum',10:'Optimism',56:'BNB Chain',137:'Polygon',143:'Monad',146:'Sonic',8453:'Base',42161:'Arbitrum',[SOL]:'Solana'};
 const native=(chainId,symbol,decimals,a)=>({chainId,contract:Core.ZERO,symbol,name:symbol,decimals,amount:String(a)});
 const rpc=async(u,method,params)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(20000)});const d=await r.json();if(d.result==null)throw Error('rpc');return d.result};
+const BTC=20000000000001,LABEL={monad:'Staking Monad',known:'Tokens conocidos',aave:'Aave v4',sonic:'Staking Sonic'};
 async function refresh(){
-  if(busy||!S.wallets.length)return;busy=true;$('st').className='pill';$('st').textContent='Actualizando';let ok=true;const fails=new Set();
-  for(const w of S.wallets)if(!w.address.startsWith('0x'))try{
-    const n=await rpc('https://solana-rpc.publicnode.com','getBalance',[w.address]);
-    const list=[native(SOL,'SOL',9,n.value)];
-    for(const programId of['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']){
-      const res=await rpc('https://solana-rpc.publicnode.com','getTokenAccountsByOwner',[w.address,{programId},{encoding:'jsonParsed'}]);
-      for(const{account}of res.value){const{mint,tokenAmount:q}=account.data.parsed.info;
-        if(q.amount==='0'||q.decimals===0)continue;
-        const key='solana:'+mint,p=(await get('https://coins.llama.fi/prices/current/'+key)).coins?.[key];
-        if(p?.price>0)S.prices[SOL+':'+mint.toLowerCase()]=p.price;
-        list.push({chainId:SOL,contract:mint,symbol:p?.symbol||mint.slice(0,4),name:'',decimals:q.decimals,amount:q.amount})}
-    }
-    w.tokens=list;w.at=Date.now();
-  }catch{ok=false}
-  else try{
-    const d=await get('https://li.quest/v1/wallets/'+w.address+'/balances');
-    if(!d.balances)throw Error('formato');
-    const list=Object.entries(d.balances).flatMap(([c,l])=>l.filter(t=>t.amount&&t.amount!=='0').map(t=>({chainId:+c,contract:t.address,symbol:t.symbol,name:t.name,decimals:t.decimals,amount:t.amount,logo:t.logoURI})));
-    let next=list;
-    for(const[c,sym,url]of EXTRA){
-      const raw=BigInt(await rpc(url,'eth_getBalance',[w.address,'latest'])).toString();
-      next=next.filter(t=>!(t.chainId===c&&t.contract===Core.ZERO));
-      if(raw!=='0')next.push(native(c,sym,18,raw));
-    }
-    w.tokens=next;w.at=Date.now();
-  }catch{ok=false}
-  for(const w of S.wallets)if(w.address.startsWith('0x'))try{w.defi=await morpho(w.address)}catch{ok=false;fails.add('Morpho')}
-  for(const w of S.wallets)if(w.address.startsWith('0x'))for(const[n,f]of Object.entries(READ))try{const l=await f(w);(w.extra||={})[n]=l}catch{ok=false;fails.add({monad:'staking Monad',known:'tokens',aave:'Aave v4',sonic:'staking Sonic'}[n])}
-  try{
-    const d=await get('https://coins.llama.fi/prices/current/'+Object.values(IDS).map(i=>'coingecko:'+i).join());
-    for(const[c,i]of Object.entries(IDS)){const p=d.coins?.['coingecko:'+i]?.price;if(p>0)S.prices[c+':'+Core.ZERO]=p;else ok=false}
-  }catch{ok=false}
-  for(const c of new Set(S.wallets.flatMap(w=>(w.tokens||[]).map(t=>t.chainId))))if(c!==SOL)try{
+  if(busy||!S.wallets.length)return;busy=true;$('st').className='pill';$('st').textContent='Actualizando';
+  const D=S.diag={},step=async(name,f)=>{try{await f();D[name]={ok:true,at:Date.now()}}catch(e){D[name]={ok:false,at:Date.now(),err:String(e?.message||e).slice(0,70)}}};
+  await Promise.all(S.wallets.map(async w=>{
+    const L=w.label+' '+w.address.slice(0,6)+' · ';
+    if(w.address.startsWith('bc1'))return step(L+'Bitcoin',async()=>{
+      const d=await get('https://mempool.space/api/address/'+w.address),c=d.chain_stats,m=d.mempool_stats;
+      w.tokens=[native(BTC,'BTC',8,c.funded_txo_sum-c.spent_txo_sum+m.funded_txo_sum-m.spent_txo_sum)];w.at=Date.now()});
+    if(!w.address.startsWith('0x'))return step(L+'Solana',async()=>{
+      const n=await rpc('https://solana-rpc.publicnode.com','getBalance',[w.address]),list=[native(SOL,'SOL',9,n.value)];
+      for(const programId of['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']){
+        const res=await rpc('https://solana-rpc.publicnode.com','getTokenAccountsByOwner',[w.address,{programId},{encoding:'jsonParsed'}]);
+        for(const{account}of res.value){const{mint,tokenAmount:q}=account.data.parsed.info;
+          if(q.amount==='0'||q.decimals===0)continue;
+          const key='solana:'+mint,p=(await get('https://coins.llama.fi/prices/current/'+key)).coins?.[key];
+          if(p?.price>0)S.prices[SOL+':'+mint.toLowerCase()]=p.price;
+          list.push({chainId:SOL,contract:mint,symbol:p?.symbol||mint.slice(0,4),name:'',decimals:q.decimals,amount:q.amount})}}
+      w.tokens=list;w.at=Date.now()});
+    await step(L+'Saldos EVM',async()=>{
+      const d=await get('https://li.quest/v1/wallets/'+w.address+'/balances');if(!d.balances)throw Error('formato');
+      let next=Object.entries(d.balances).flatMap(([c,l])=>l.filter(t=>t.amount&&t.amount!=='0').map(t=>({chainId:+c,contract:t.address,symbol:t.symbol,name:t.name,decimals:t.decimals,amount:t.amount,logo:t.logoURI})));
+      for(const[c,sym,url]of EXTRA){const raw=BigInt(await rpc(url,'eth_getBalance',[w.address,'latest'])).toString();
+        next=next.filter(t=>!(t.chainId===c&&t.contract===Core.ZERO));if(raw!=='0')next.push(native(c,sym,18,raw))}
+      w.tokens=next;w.at=Date.now()});
+    await step(L+'Morpho',async()=>{w.defi=await morpho(w.address)});
+    for(const[n,f]of Object.entries(READ))await step(L+LABEL[n],async()=>{(w.extra||={})[n]=await f(w)});
+  }));
+  await step('Precios de monedas nativas',async()=>{
+    const d=await get('https://coins.llama.fi/prices/current/'+Object.values(IDS).map(i=>'coingecko:'+i).join()),miss=[];
+    for(const[c,i]of Object.entries(IDS)){const p=d.coins?.['coingecko:'+i]?.price;if(p>0)S.prices[c+':'+Core.ZERO]=p;else miss.push(i)}
+    if(miss.length)throw Error('sin precio: '+miss.join(', '))});
+  for(const c of new Set(S.wallets.flatMap(w=>(w.tokens||[]).map(t=>t.chainId))))if(c!==SOL&&c!==BTC)await step('Precios '+(NET[c]||c),async()=>{
     const d=await get('https://li.quest/v1/tokens?chains='+c);
     for(const t of d.tokens?.[c]||[]){const k=c+':'+t.address.toLowerCase();if(+t.priceUSD>0)S.prices[k]=+t.priceUSD;
-      if(t.logoURI&&S.wallets.some(w=>[...(w.tokens||[]),...(w.defi||[])].some(x=>x.chainId===c&&x.contract.toLowerCase()===t.address.toLowerCase()))){const n=t.address.toLowerCase()===Core.ZERO;(S.logos||={})[n?'native:'+t.symbol:k]=t.logoURI}}
-  }catch{ok=false}
-  const r=Core.aggregate(S.wallets,S.prices);
-  if(ok){S.snaps.push({t:Date.now(),v:r.total,sig:sig()});S.snaps=S.snaps.slice(-2000)}
+      if(t.logoURI&&S.wallets.some(w=>[...(w.tokens||[]),...(w.defi||[])].some(x=>x.chainId===c&&x.contract.toLowerCase()===t.address.toLowerCase()))){const n=t.address.toLowerCase()===Core.ZERO;(S.logos||={})[n?'native:'+t.symbol:k]=t.logoURI}}});
+  const bad=Object.entries(D).filter(([,v])=>!v.ok),r=Core.aggregate(S.wallets,S.prices);
+  if(!bad.some(([k])=>/Saldos|Solana|Bitcoin/.test(k))){S.snaps.push({t:Date.now(),v:r.total,sig:sig(),partial:bad.length>0});S.snaps=S.snaps.slice(-2000)}
   busy=false;save();render();
-  $('st').className='pill '+(ok?'good':'bad');$('st').title=fails.size?'Fallo en: '+[...fails].join(', '):'';$('st').textContent=ok?(r.missing?'Live, '+r.missing+' sin precio':'Live'):'Datos parciales'+(fails.size?' ('+fails.size+')':'');
+  $('st').className='pill '+(bad.length?'bad':'good');$('st').title=bad.map(([k,v])=>k+': '+v.err).join('\n');
+  $('st').textContent=bad.length?'Datos parciales ('+bad.length+')':r.missing?'Live, '+r.missing+' sin precio':'Live';
 }
 const COL={Criptomonedas:'#7b7cff','Acciones tokenizadas':'#2fc4e8',Stablecoins:'#2ed5a0',Metales:'#f2b93b'};
 const CATS=Object.keys(COL);let filter='',wal='';
 const TABS=['Resumen','Activos','DeFi','Distribución','Hitos','Wallets'],ICON=['M3 12l9-8 9 8M5 10v10h14V10','M4 6h16M4 12h16M4 18h16','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5','M12 3v9h9A9 9 0 1112 3z','M5 21V4h13l-3 4 3 4H5','M3 7h16v12H3zM15 13h2'];
 let tab=0,pts=[];const open=new Set();
-const CHAIN={1:'#627eea',10:'#ff0420',56:'#f0b90b',137:'#8247e5',143:'#836ef9',146:'#fe9a4c',8453:'#0052ff',42161:'#28a0f0',1151111081099710:'#14f195'};
+const CHAIN={20000000000001:'#f7931a',43114:'#e84142',100:'#04795b',59144:'#61dfff',534352:'#ffeeda',324:'#4e529a',81457:'#fcfc03',5000:'#222',80094:'#814625',130:'#f50db4',1:'#627eea',10:'#ff0420',56:'#f0b90b',137:'#8247e5',143:'#836ef9',146:'#fe9a4c',8453:'#0052ff',42161:'#28a0f0',1151111081099710:'#14f195'};
 const qt=n=>S.hide?'••••':n.toLocaleString('es-ES',{maximumSignificantDigits:6});
 const money=n=>S.hide?'••••':n>0&&n<0.01?'<0,01 US$':usd(n);
 const pc=(v,t)=>S.hide||!t?'':(v/t*100).toFixed(1).replace('.',',')+' %';
@@ -231,22 +237,25 @@ ETH:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#627eea"/><pa
 USDC:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#2775ca"/><circle cx="16" cy="16" r="9.500" fill="none" stroke="#fff" stroke-width="1.600"/><text x="16" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">$</text></svg>',
 SOL:'<svg viewBox="0 0 32 32"><defs><linearGradient id="sl" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#9945ff"/><stop offset="1" stop-color="#14f195"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#12121c"/><path fill="url(#sl)" d="M9 20.500h12.500l1.500-2H10.500zM9 14.500h12.500l1.500-2H10.500zM10.500 9.500H23l-1.500 2H9z"/></svg>'};
 const BRAND={BNB:'#f0b90b',S:'#fe9a4c',MON:'#836ef9',POL:'#8247e5',XAUt0:'#c99a2e',cbXRP:'#2b3547',XRP:'#2b3547',ANTc:'#c96f4a',ANTx:'#8a5a44','YT-shMON':'#4b46e5',TSLAx:'#cc0000',SPCXx:'#222'},PROT={Morpho:'#2470ff',Aave:'#b6509e','Aave v4':'#b6509e',Pendle:'#1bb9a5',Staking:'#836ef9','Recompensas Monad':'#836ef9','Recompensas Sonic':'#fe9a4c'};
+const sv=(bg,inner)=>`<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="${bg}"/>${inner}</svg>`,tx=(t,f='#fff',z=14)=>`<text x="16" y="${z>13?21:20}" text-anchor="middle" font-size="${z}" font-weight="800" fill="${f}" font-family="system-ui,sans-serif">${t}</text>`;
+const CL={1:LG.ETH,8453:sv('#0052ff','<path fill="#fff" d="M16 25.500a9.500 9.500 0 1 0-9.400-10.800h12.900v2.800H6.600A9.500 9.500 0 0 0 16 25.500z"/>'),143:sv('#836ef9','<path fill="#fff" d="M16 6.500l9.500 9.500-9.500 9.500L6.500 16z"/><circle cx="16" cy="16" r="3.600" fill="#836ef9"/>'),146:sv('#16192b',tx('S','#fe9a4c',17)),137:sv('#8247e5','<path fill="none" stroke="#fff" stroke-width="2.200" d="M16 7.500l7.400 4.250v8.500L16 24.500l-7.400-4.250v-8.500z"/>'),56:sv('#f0b90b','<path fill="#1a1a1a" d="M16 7.500l2.400 2.400-2.400 2.400-2.400-2.400zM16 19.700l2.400 2.400-2.400 2.400-2.400-2.400zM7.500 16l2.400-2.400 2.400 2.400-2.400 2.400zM19.700 16l2.400-2.400 2.400 2.400-2.400 2.400zM16 13.600l2.400 2.400-2.400 2.400-2.400-2.400z"/>'),42161:sv('#1b2a41',tx('A','#28a0f0',17)),10:sv('#ff0420',tx('OP','#fff',12)),43114:sv('#e84142','<path fill="#fff" d="M16 8l8.500 15h-17z"/>'),20000000000001:LG.BTC,1151111081099710:LG.SOL};
+const chainLogo=(c,z=20)=>`<span class="cl" style="width:${z}px;height:${z}px">${CL[c]||sv(CHAIN[c]||'#555',tx((NET[c]||'?')[0],'#fff',15))}</span>`;
 function ico(a){
   const url=a.logo||S.logos?.[a.id]||'',c=a.places?.[0]?.chainId,sv=LG[a.symbol];
-  return `<span class="ico" style="background:${sv?'transparent':BRAND[a.symbol]||'#3a3f55'}">${sv||esc(a.symbol.replace(/^(YT-|cb|w)/i,'').slice(0,2).toUpperCase())}${!sv&&/^https:/.test(url)?`<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<em style="background:${CHAIN[c]||'#777'}" title="${NET[c]||''}"></em></span>`;
+  return `<span class="ico" style="background:${sv?'transparent':BRAND[a.symbol]||'#3a3f55'}">${sv||esc(a.symbol.replace(/^(YT-|cb|w)/i,'').slice(0,2).toUpperCase())}${!sv&&/^https:/.test(url)?`<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<em title="${NET[c]||''}">${CL[c]||sv(CHAIN[c]||'#555','')}</em></span>`;
 }
 function chart(){
   if(wal)return '<p class="m">La evolución se muestra para el conjunto de tus wallets.</p>';
   const span=[36e5,864e5,6048e5,2592e6,31536e6,0][range];
   const seg='<div class="seg">'+['1H','1D','1S','1M','1A','Máx'].map((n,i)=>`<button data-r="${i}" class="${i===range?'on':''}">${n}</button>`).join('')+'</div>';
   const p=S.snaps.filter(s=>s.sig===sig()&&(!span||s.t>Date.now()-span));pts=[];
-  if(p.length<2)return '<div class="empty">Guardando historial. La línea aparece con la segunda lectura completa.</div>'+seg;
+  if(p.length<2)return '<div class="empty"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 150C200 120 350 170 520 110S820 90 1000 50" fill="none" stroke="var(--gl)" stroke-width="3" stroke-dasharray="8 10" vector-effect="non-scaling-stroke"/></svg><span>Guardando historial: la línea aparece tras la segunda lectura</span></div>'+seg;
   const v=p.map(s=>s.v),mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)*.15||mx*.02||1,lo=Math.max(0,mn-pad),hi=mx+pad,t0=p[0].t,w=p.at(-1).t-t0||1,d=v.at(-1)-v[0],c=d>=0?'#2ed5a0':'#ff6b7a';
   pts=p.map(s=>({...s,x:(s.t-t0)/w}));
   const line=pts.map(s=>s.x*1000+','+(300-(s.v-lo)/(hi-lo)*300)).join(' ');
   const when=t=>new Date(t).toLocaleString('es-ES',w>864e5?{day:'numeric',month:'short'}:{hour:'2-digit',minute:'2-digit'});
   return `<div style="color:${c};font-weight:700">${S.hide?'':(d>=0?'▲ ':'▼ ')+usd(Math.abs(d))+' ('+(v[0]?Math.abs(d/v[0]*100).toFixed(2):'0')+' %) en el periodo'}</div><div class="m" id="tip">&nbsp;</div>
-  <div class="ch"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Evolución del patrimonio"><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".25"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>${[0,150,300].map(y=>`<path d="M0 ${y}H1000" style="stroke:var(--gl)" vector-effect="non-scaling-stroke"/>`).join('')}<polygon fill="url(#g)" points="0,300 ${line} 1000,300"/><polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${line}"/></svg>${S.hide?'':`<span style="top:0">${usd(hi)}</span><span style="bottom:0">${usd(lo)}</span>`}</div><div class="r m axis"><span>${when(t0)}</span><span>${when(t0+w/2)}</span><span>${when(t0+w)}</span></div>${seg}`;
+  <div class="ch"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Evolución del patrimonio"><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".25"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>${[0,150,300].map(y=>`<path d="M0 ${y}H1000" style="stroke:var(--gl)" vector-effect="non-scaling-stroke"/>`).join('')}<polygon fill="url(#g)" points="0,300 ${line} 1000,300"/><polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${line}"/></svg>${S.hide?'':`<span style="top:0">${usd(hi)}</span><span style="bottom:0">${usd(lo)}</span>`}</div><div class="r m axis"><span>${when(t0)}</span><span>${when(t0+w/2)}</span><span>${when(t0+w)}</span></div>${p.some(s=>s.partial)?'<small>Algunos puntos se guardaron con lecturas parciales (ver Wallets).</small>':''}${seg}`;
 }
 const LOGO={BTC:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#f7931a"/><text x="16" y="23" text-anchor="middle" font-size="21" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">₿</text></svg>',ETH:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#627eea"/><path fill="#fff" d="M16 5l-6.5 10.9 6.500 3.900 6.500-3.900z"/><path fill="#fff" fill-opacity=".7" d="M16 21.200l-6.500-3.900L16 27l6.500-9.700z"/></svg>'},WN={BTC:'Bitcoin',ETH:'Ethereum'};
 const THN={auto:'Auto',light:'Claro',dark:'Oscuro'};
@@ -254,7 +263,7 @@ function theme(){const t=S.theme==='light'||S.theme==='dark'?S.theme:(globalThis
 function widgets(all){
   const W=S.widgets||=[{sym:'BTC',goal:1},{sym:'ETH',goal:1}];
   const cards=W.map((w,i)=>{const a=all.assets.find(x=>x.id==='native:'+w.sym),q=a?a.qty:0,px=a&&a.qty?a.value/a.qty:0,left=Math.max(0,w.goal-q),done=left===0;
-    return `<div class="card ${done?'done':''}"><div class="r">${LOGO[w.sym]}<span class="right"><small>Meta</small><b>${w.goal} ${w.sym}</b></span></div><h3>${WN[w.sym]}${done?' ✓ conseguido':''}</h3><div class="big">${qt(q)} <small class="in">${w.sym}</small></div>${meter(q,w.goal,w.sym==='BTC'?'#f7931a':'#627eea')}<div class="r"><small>${S.hide?'':pc(q,w.goal)+' completado'}</small><small>${done?'':'Faltan '+qt(left)+' '+w.sym+(px&&!S.hide?' · '+usd(left*px):'')}</small></div><div class="acts"><button data-we="${i}">Editar meta</button><button data-wd="${i}" aria-label="Quitar widget">Quitar</button></div></div>`}).join('');
+    return `<div class="card ${done?'done':''}"><div class="r">${LOGO[w.sym]}<span class="right"><small>Meta</small><b>${w.goal.toLocaleString('es-ES',{maximumFractionDigits:8})} ${w.sym}</b></span></div><h3>${WN[w.sym]}${done?' ✓ conseguido':''}</h3><div class="big">${qt(q)} <small class="in">${w.sym}</small></div>${meter(q,w.goal,w.sym==='BTC'?'#f7931a':'#627eea')}<div class="r"><small>${S.hide?'':pc(q,w.goal)+' completado'}</small><small>${done?'':'Faltan '+qt(left)+' '+w.sym+(px&&!S.hide?' · '+usd(left*px):'')}</small></div><div class="acts"><button data-we="${i}">Editar meta</button><button data-wd="${i}" aria-label="Quitar widget">Quitar</button></div></div>`}).join('');
   const free=['BTC','ETH'].filter(s=>!W.some(w=>w.sym===s));
   return `<div class="wg">${cards}${free.length?`<div class="card add"><b>Añadir widget</b>${free.map(s=>`<button data-wa="${s}">${WN[s]}</button>`).join('')}</div>`:''}</div>`}
 function render(){theme();
@@ -278,16 +287,18 @@ function render(){theme();
   const hero=`<section class="hero"><small>Patrimonio neto</small><h1>${usd(T)}</h1><div class="split"><span>En wallet <b>${money(T-defi)}</b></span><span>En DeFi <b>${money(defi)}</b></span></div>${chart()}</section>`;
   const top=r.assets.find(a=>a.value);
   const stats='<div class="stats">'+[['Ganado en DeFi',money(r.earned+r.pending)],['Activos',r.assets.length],['Redes',Object.keys(chains).length],['Posiciones DeFi',Object.values(prot).flat().length],['Mayor posición',top?esc(top.symbol)+' '+pc(top.value,T):'—']].map(([k,v])=>`<div class="card"><small>${k}</small><b>${v}</b></div>`).join('')+'</div>';
-  const bars=(t,l)=>`<section class="card"><h2>${t}</h2>${l.sort((a,b)=>b[1]-a[1]).map(([n,v,c])=>`<div class="r line"><span>${esc(n)}</span><span>${money(v)} <small class="in">${pc(v,T)}</small></span></div>${meter(v,T,c||'#7b7cff')}`).join('')}</section>`;
-  const byChain=Object.entries(chains).map(([c,v])=>[NET[c]||c,v,CHAIN[c]]);
+  const bars=(t,l)=>`<section class="card"><h2>${t}</h2>${l.sort((a,b)=>b[1]-a[1]).map(([n,v,c,ch])=>`<div class="r line"><span class="nm">${ch?chainLogo(ch,20):''}${esc(n)}</span><span>${money(v)} <small class="in">${pc(v,T)}</small></span></div>${meter(v,T,c||'#7b7cff')}`).join('')}</section>`;
+  const byChain=Object.entries(chains).map(([c,v])=>[NET[c]||c,v,CHAIN[c],c]);
   const since=Object.values(prot).flat().map(p=>p.since).filter(Boolean).sort()[0];
   const gains=`<section class="card"><small>Ganado con DeFi</small><h1 style="font-size:clamp(30px,5vw,42px)"><span class="gain">${money(r.earned+r.pending)}</span></h1><div class="split"><span>Rendimiento acumulado <b>${money(r.earned)}</b></span><span>Recompensas pendientes <b>${money(r.pending)}</b></span></div><small>El rendimiento se cuenta desde que esta app empezó a seguir cada vault${since?' ('+new Date(since).toLocaleDateString('es-ES')+')':''}; depósitos y retiradas no cuentan como ganancia. El histórico anterior llegará con el indexador.</small></section>`;
-  const protocols=Object.entries(prot).map(([k,l])=>{const[n,c]=k.split('|');return `<section class="card"><div class="r"><h2><span class="pi" style="background:${PROT[n]||'#555'}">${esc(n[0])}</span>${esc(n)} <small class="in">${NET[c]||c}</small></h2><b>${money(l.reduce((s,p)=>s+p.value,0))}</b></div>${l.map(p=>`<div class="r line"><span><b>${esc(p.symbol)}</b><small>${esc(p.via||'Token de posición')}${p.reward?' · pendiente de cobro':''}</small></span><span class="right">${money(p.value)}<small>${qt(p.qty)}${p.earned?' · <span class="gain">+'+money(p.earned)+' ganado</span>':''}</small></span></div>`).join('')}</section>`}).join('')||'<section class="card">No se han detectado posiciones DeFi.</section>';
+  const protocols=Object.entries(prot).map(([k,l])=>{const[n,c]=k.split('|');return `<section class="card"><div class="r"><h2><span class="pi" style="background:${PROT[n]||'#555'}">${esc(n[0])}</span>${esc(n)} <small class="in">${chainLogo(c,16)} ${NET[c]||c}</small></h2><b>${money(l.reduce((s,p)=>s+p.value,0))}</b></div>${l.map(p=>`<div class="r line pos">${ico({symbol:p.symbol,places:[p],id:'x'})}<span class="grow"><b>${esc(p.symbol)}</b><small>${esc(p.via||'Token de posición')}${p.reward?' · pendiente de cobro':''}</small></span><span class="right">${money(p.value)}<small>${qt(p.qty)}${p.earned?' · <span class="gain">+'+money(p.earned)+' ganado</span>':''}</small></span></div>`).join('')}</section>`}).join('')||'<section class="card">No se han detectado posiciones DeFi.</section>';
   const assets='<div class="seg chips">'+['',...CATS,'Pendiente de revisión'].map(c=>`<button data-f="${c}" class="${c===filter?'on':''}">${c||'Todo'}</button>`).join('')+'</div>'+[...CATS,'Pendiente de revisión'].filter(c=>filter?c===filter:c!=='Pendiente de revisión'||r.assets.some(a=>a.cat===c)).map(c=>cat(c)).join('');
   const miles=goal+wid+`<div class="tiles">${[...S.ms].sort((a,b)=>a-b).map(n=>`<div class="card ${S.done[n]?'done':''}"><b>${usd(n)}${S.done[n]?' ✓':''}</b><small>${S.done[n]?new Date(S.done[n]).toLocaleDateString('es-ES'):'Faltan '+money(Math.max(0,n-all.total))}</small></div>`).join('')}</div>`;
-  const ws=S.wallets.map((w,i)=>`<section class="card r"><span><b>${esc(w.label)}</b><small>${w.address.slice(0,6)}…${w.address.slice(-4)} · ${money(Core.aggregate([{...w,counting:true}],S.prices).total)}</small></span><span><button data-t="${i}">${w.counting===false?'Excluida':'Incluida'}</button> <button data-d="${i}" aria-label="Eliminar">✕</button></span></section>`).join('');
+  const ws=S.wallets.map((w,i)=>`<section class="card r"><span><b>${esc(w.label)}</b><small>${w.address.startsWith('0x')?'EVM':w.address.startsWith('bc1')?'Bitcoin':'Solana'} · ${w.address.slice(0,6)}…${w.address.slice(-4)} · ${money(Core.aggregate([{...w,counting:true}],S.prices).total)}</small></span><span><button data-t="${i}">${w.counting===false?'Excluida':'Incluida'}</button> <button data-d="${i}" aria-label="Eliminar">✕</button></span></section>`).join('');
+  const diag=S.diag?`<section class="card"><h2>Estado de las lecturas</h2>${Object.entries(S.diag).map(([k,v])=>`<div class="r line"><span>${v.ok?'<b class="gain">✓</b>':'<b style="color:#ff6b7a">✕</b>'} ${esc(k)}</span><small class="in">${v.ok?new Date(v.at).toLocaleTimeString('es-ES'):esc(v.err)}</small></div>`).join('')}</section>`:'';
   const pick=S.wallets.length>1&&tab<4?'<div class="seg chips">'+[{address:'',label:'Todas las wallets'},...S.wallets].map(w=>`<button data-w="${w.address}" class="${w.address===wal?'on':''}">${esc(w.label)}</button>`).join('')+'</div>':'';
-  $('out').innerHTML=pick+([`<div class="dash"><div>${hero}${wid}${stats}${CATS.filter(c=>r.assets.some(a=>a.cat===c)).map(c=>cat(c,5)).join('')}</div><aside>${alloc}${goal}${bars('Por red',byChain)}</aside></div>`,assets,gains+protocols,`<div class="two">${alloc}${bars('Por red',[...byChain])}${bars('Por activo',r.assets.filter(a=>a.value).map(a=>[a.symbol,a.value,COL[a.cat]]))}</div>`,miles,ws][tab]);
+  $('out').innerHTML=pick+([`<div class="dash"><div>${hero}${wid}${stats}${CATS.filter(c=>r.assets.some(a=>a.cat===c)).map(c=>cat(c,5)).join('')}</div><aside>${alloc}${goal}${bars('Por red',byChain)}</aside></div>`,assets,gains+protocols,`<div class="two">${alloc}${bars('Por red',[...byChain])}${bars('Por activo',r.assets.filter(a=>a.value).map(a=>[a.symbol,a.value,COL[a.cat]]))}</div>`,miles,ws+diag][tab]);
+  if(S.wallets.length&&!S.wallets.some(w=>w.at)&&tab<5)$('out').innerHTML='<section class="hero sk"></section><div class="wg"><div class="card sk"></div><div class="card sk"></div></div>';
   if(!S.wallets.length&&tab<5)$('out').innerHTML='<section class="card"><h2>Añade tu primera wallet</h2><p class="m">Ve a Wallets y pega una dirección pública.</p></section>';
   $('form').hidden=tab!==5;$('eye').textContent=S.hide?'Mostrar':'Ocultar';
   $('nav').innerHTML=TABS.map((n,i)=>`<button data-n="${i}" class="${i===tab?'on':''}"><svg viewBox="0 0 24 24"><path d="${ICON[i]}"/></svg>${n}</button>`).join('');
