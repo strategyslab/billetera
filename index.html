@@ -1,23 +1,27 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reserva</title>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#090b12;--card:#11141f;--line:#1e2231;--ink:#f3f4fa;--mut:#8b91a8;--acc:#8b5cf6}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 60% -10%,#1b1438,var(--bg) 70%) fixed var(--bg);color:var(--ink);font:500 15px/1.45 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
-nav{position:fixed;inset:auto 0 0;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--line);padding:6px;z-index:2}
-nav button{border:0;background:none;color:var(--mut);flex:1;font-size:13px;padding:8px}nav .on{background:#8b5cf626;color:var(--ink)}
-.page{max-width:1080px;margin:auto;padding:20px 16px 110px}
-@media(min-width:860px){nav{inset:0 auto 0 0;width:220px;flex-direction:column;gap:4px;padding:24px 14px;border-right:1px solid var(--line);border-top:0}nav button{flex:0;text-align:left;font-size:15px}.page{margin-left:220px;padding:32px 40px}}
-h1{font-size:clamp(40px,7vw,60px);margin:0;font-weight:800;letter-spacing:-.03em}h2{font-size:19px;margin:28px 0 12px}
-.r{display:flex;justify-content:space-between;align-items:center;gap:12px}small,.m{color:var(--mut)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}.tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.grid>.card{margin:0}
-.bar{display:flex;height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%}
-.ico{width:40px;height:40px;border-radius:50%;background:#2a2450;display:grid;place-items:center;font-weight:800;font-size:12px;overflow:hidden;flex:none}.ico img{width:100%}
-details{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;padding:12px 0}.grow{flex:1;min-width:0}.right{text-align:right}
-.ch{position:relative;touch-action:pan-y}.ch svg{width:100%;height:260px;display:block}.tip{position:absolute;top:0;left:0;font-size:13px}
-.seg button{border:0;background:none;color:var(--mut)}.seg .on{background:var(--line);color:var(--ink)}
-input{width:100%;margin:4px 0;cursor:text}.chips{display:flex;gap:8px;overflow-x:auto}.chips button{white-space:nowrap}.chips .on{background:var(--acc);border-color:var(--acc)}
+:root{color-scheme:dark;--bg:#0c0d11;--card:#14161c;--line:#22252e;--ink:#f5f6fa;--mut:#8a8f9e;--acc:#7b7cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}input{width:100%;margin:5px 0;border-radius:12px;cursor:text}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--acc)}
+nav{position:fixed;inset:auto 0 0;display:flex;background:#101116f2;border-top:1px solid var(--line);z-index:3;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:12px;background:none;color:var(--mut);font-size:10px;padding:8px 0}nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;pointer-events:none}nav .on{color:var(--ink);background:var(--card)}
+.page{max-width:1180px;margin:auto;padding:18px 14px 100px}
+@media(min-width:900px){nav{inset:0 auto 0 0;width:216px;flex-direction:column;justify-content:flex-start;gap:4px;padding:24px 12px}nav button{flex:none;flex-direction:row;gap:12px;font-size:14px;padding:10px 14px}.page{margin-left:216px;max-width:calc(1180px + 0px);padding:24px 32px}.dash{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}}
+h1{font-size:clamp(38px,6vw,56px);letter-spacing:-.035em;margin:2px 0 6px;line-height:1.1}h2{font-size:15px;margin:0 0 4px}small{display:block;color:var(--mut);font-size:12px}small.in{display:inline}.m{color:var(--mut)}
+i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px}.right{text-align:right}.right small,.right b{display:block}
+.card,.hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px}
+.split{display:flex;gap:24px;color:var(--mut);margin-bottom:14px}.split b{color:var(--ink);margin-left:4px}
+.ch{position:relative;touch-action:pan-y}.ch svg{display:block;width:100%;height:230px}.ch span{position:absolute;right:0;font-size:11px;color:var(--mut)}.axis{font-size:11px;margin:6px 0}.empty{height:160px;display:grid;place-items:center;text-align:center;color:var(--mut)}
+.seg{display:flex;gap:4px;overflow-x:auto}.seg button{border:0;background:none;color:var(--mut);white-space:nowrap;flex:none}.hero .seg button{flex:1}.seg .on{background:var(--line);color:var(--ink)}.chips{margin-bottom:12px}
+.t{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}.t .px{display:none}@media(min-width:620px){.t{grid-template-columns:40px minmax(0,1fr) 130px 130px}.t .px{display:block;text-align:right}}
+.th{color:var(--mut);font-size:12px;padding:10px 0 2px}summary{list-style:none;cursor:pointer;padding:11px 0;border-top:1px solid var(--line)}.sub{font-size:12px;color:var(--mut);padding:0 0 8px 52px}.line{padding:10px 0 4px}
+.ico{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px}.ico img{width:100%;height:100%;border-radius:50%}.ico em{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;border:2px solid var(--card)}
+.meter{height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;margin:0;border-radius:0}
+.donut{width:160px;height:160px;border-radius:50%;margin:14px auto;display:grid;place-items:center}.donut span{width:122px;height:122px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center;font-size:24px;font-weight:700}
+.two,.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}.tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.done{border-color:#2ed5a055;background:#2ed5a010}
 [hidden]{display:none}
 </style>
 <nav id="nav"></nav><div class="page"><div class="r"><small id="st" role="status">Pendiente</small><span><button id="eye">Ocultar</button> <button id="ref">Actualizar</button></span></div>
@@ -174,40 +178,62 @@ async function refresh(){
   busy=false;save();render();
   $('st').textContent=ok?(r.missing?'Live, '+r.missing+' sin precio':'Live'):'Error parcial'+(fails.size?' en '+[...fails].join(', '):'')+': se conserva el último dato válido';
 }
-const COL={Criptomonedas:'#8b5cf6','Acciones tokenizadas':'#22b8d6',Stablecoins:'#34d399',Metales:'#eab308'};
-const CATS=Object.keys(COL);let filter='';
-const TABS=['Resumen','Distribución','Activos','Exposición','Hitos','Wallets'],open=new Set();let tab=0,pts=[];
+const COL={Criptomonedas:'#7b7cff','Acciones tokenizadas':'#2fc4e8',Stablecoins:'#2ed5a0',Metales:'#f2b93b'};
+const CATS=Object.keys(COL);let filter='',wal='';
+const TABS=['Resumen','Activos','DeFi','Distribución','Hitos','Wallets'],ICON=['M3 12l9-8 9 8M5 10v10h14V10','M4 6h16M4 12h16M4 18h16','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5','M12 3v9h9A9 9 0 1112 3z','M5 21V4h13l-3 4 3 4H5','M3 7h16v12H3zM15 13h2'];
+let tab=0,pts=[];const open=new Set();
+const BRAND={BTC:['#f7931a','₿'],USDC:['#2775ca','$'],XAUt0:['#c99a2e','Au'],cbXRP:['#4b5563','X'],ANTc:['#c96f4a','A'],ANTx:['#8a5a44','A'],POL:['#8247e5','P'],SOL:['#14b88a','S']};
+const CHAIN={1:'#627eea',10:'#ff0420',56:'#f0b90b',137:'#8247e5',143:'#836ef9',146:'#fe9a4c',8453:'#0052ff',42161:'#28a0f0',1151111081099710:'#14f195'};
 const qt=n=>S.hide?'••••':n.toLocaleString('es-ES',{maximumSignificantDigits:6});
+const money=n=>S.hide?'••••':n>0&&n<0.01?'<0,01 US$':usd(n);
 const pc=(v,t)=>S.hide||!t?'':(v/t*100).toFixed(1).replace('.',',')+' %';
-const bar=(v,t,c)=>`<div class="bar"><i style="width:${S.hide||!t?0:v/t*100}%;background:${c}"></i></div>`;
-const ico=(n,url)=>`<span class="ico">${/^https:/.test(url)?`<img src="${esc(url)}" alt="">`:esc(n.slice(0,3))}</span>`;
+const meter=(v,t,c)=>`<div class="meter"><i style="width:${S.hide||!t?0:Math.min(100,v/t*100)}%;background:${c}"></i></div>`;
+function ico(a){
+  const url=a.logo||S.logos?.[a.id]||'',b=BRAND[a.symbol],c=a.places?.[0]?.chainId;
+  return `<span class="ico" style="background:${b?b[0]:'#2b2f3a'}">${/^https:/.test(url)?`<img src="${esc(url)}" alt="">`:esc(b?b[1]:a.symbol.slice(0,3))}<em style="background:${CHAIN[c]||'#777'}" title="${NET[c]||''}"></em></span>`;
+}
 function chart(){
+  if(wal)return '<p class="m">La evolución se muestra para el conjunto de tus wallets.</p>';
   const span=[36e5,864e5,6048e5,2592e6,31536e6,0][range];
-  const seg='<div class="r seg">'+['1H','1D','1S','1M','1A','Máx'].map((n,i)=>`<button data-r="${i}" class="${i===range?'on':''}">${n}</button>`).join('')+'</div>';
+  const seg='<div class="seg">'+['1H','1D','1S','1M','1A','Máx'].map((n,i)=>`<button data-r="${i}" class="${i===range?'on':''}">${n}</button>`).join('')+'</div>';
   const p=S.snaps.filter(s=>s.sig===sig()&&(!span||s.t>Date.now()-span));pts=[];
-  if(p.length<2)return '<p class="m">Guardando historial: la línea aparece con la segunda lectura completa (cada 5 minutos).</p>'+seg;
-  const v=p.map(s=>s.v),pad=(Math.max(...v)-Math.min(...v))*.15||v[0]*.02||1,lo=Math.max(0,Math.min(...v)-pad),hi=Math.max(...v)+pad,a=p[0].t,w=p.at(-1).t-a||1;
-  pts=p.map(s=>({...s,x:(s.t-a)/w}));
-  const line=pts.map(s=>s.x*1000+','+(290-(s.v-lo)/(hi-lo)*280)).join(' '),c=v.at(-1)>=v[0]?'#34d399':'#fb7185';
-  return `<div class="ch"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Evolución del patrimonio"><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient><polygon fill="url(#g)" points="0,300 ${line} 1000,300"/><polyline fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${line}"/></svg><span class="tip" id="tip">${S.hide?'':usd(hi)}</span></div>${seg}`;
+  if(p.length<2)return '<div class="empty">Guardando historial. La línea aparece con la segunda lectura completa.</div>'+seg;
+  const v=p.map(s=>s.v),mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)*.15||mx*.02||1,lo=Math.max(0,mn-pad),hi=mx+pad,t0=p[0].t,w=p.at(-1).t-t0||1,d=v.at(-1)-v[0],c=d>=0?'#2ed5a0':'#ff6b7a';
+  pts=p.map(s=>({...s,x:(s.t-t0)/w}));
+  const line=pts.map(s=>s.x*1000+','+(300-(s.v-lo)/(hi-lo)*300)).join(' ');
+  const when=t=>new Date(t).toLocaleString('es-ES',w>864e5?{day:'numeric',month:'short'}:{hour:'2-digit',minute:'2-digit'});
+  return `<div style="color:${c};font-weight:700">${S.hide?'':(d>=0?'▲ ':'▼ ')+usd(Math.abs(d))+' ('+(v[0]?Math.abs(d/v[0]*100).toFixed(2):'0')+' %) en el periodo'}</div><div class="m" id="tip">&nbsp;</div>
+  <div class="ch"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Evolución del patrimonio"><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".25"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>${[0,150,300].map(y=>`<path d="M0 ${y}H1000" stroke="#ffffff10" vector-effect="non-scaling-stroke"/>`).join('')}<polygon fill="url(#g)" points="0,300 ${line} 1000,300"/><polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${line}"/></svg>${S.hide?'':`<span style="top:0">${usd(hi)}</span><span style="bottom:0">${usd(lo)}</span>`}</div><div class="r m axis"><span>${when(t0)}</span><span>${when(t0+w/2)}</span><span>${when(t0+w)}</span></div>${seg}`;
 }
 function render(){
-  const r=Core.aggregate(S.wallets,S.prices),T=r.total,m=Core.milestones(T,S.ms,S.done,new Date().toISOString());
-  if(!r.missing&&S.wallets.some(w=>w.at)){S.done=m.done;save()}
-  const logo=a=>a.logo||S.logos?.[a.id]||'';
-  const hero=`<div class="card"><small>Patrimonio total</small><h1>${usd(T)}</h1><div class="r"><span>Objetivo ${usd(S.goal||15000)}</span><small>${pc(T,S.goal||15000)}</small></div>${bar(Math.min(T,S.goal||15000),S.goal||15000,'var(--acc)')}${chart()}</div>`;
-  const dist=`<div class="card"><h2 style="margin-top:0">Distribución</h2><div class="bar">${S.hide?'':r.categories.map(([n,v])=>`<i style="width:${v/T*100}%;background:${COL[n]}"></i>`).join('')}</div>${CATS.map(n=>[n,Object.fromEntries(r.categories)[n]||0]).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="r" style="padding:8px 0"><span><b style="color:${COL[n]}">●</b> ${n}</span><span>${usd(v)} <small>${pc(v,T)}</small></span></div>`).join('')}</div>`;
-  const row=a=>`<details data-id="${esc(a.id)}" ${open.has(a.id)?'open':''}><summary class="r">${ico(a.symbol,logo(a))}<span class="grow"><b>${esc(a.symbol)}</b><br><small>${qt(a.qty)}</small></span><span class="right"><b>${a.value?usd(a.value):'Sin valorar'}</b><br><small>${pc(a.value,T)}</small></span></summary>${a.places.map(p=>`<div class="r m" style="padding:4px 0 8px 52px"><span>${NET[p.chainId]||p.chainId}, ${esc(p.via||p.wallet)}</span><span>${qt(p.qty)}</span></div>`).join('')}</details>`;
-  const assets='<div class="chips">'+['',...CATS,'Pendiente de revisión'].map(c=>`<button data-f="${c}" class="${c===filter?'on':''}">${c||'Todo'}</button>`).join('')+'</div>'+[...CATS,'Pendiente de revisión'].filter(c=>!filter||c===filter).map(c=>{const l=r.assets.filter(a=>a.cat===c),v=l.reduce((n,a)=>n+a.value,0);if(c==='Pendiente de revisión'&&!l.length&&!filter)return'';
-    return `<div class="card"><div class="r"><span><b style="color:${COL[c]||'var(--mut)'}">●</b> <b>${c}</b> <small>${l.length}</small></span><span><b>${usd(v)}</b> <small>${pc(v,T)}</small></span></div>${l.map(row).join('')||'<p class="m">Sin activos en esta categoría.</p>'}</div>`}).join('');
-  const chains={};for(const a of r.assets)for(const p of a.places)chains[p.chainId]=(chains[p.chainId]||0)+p.value;
-  const ex=(t,l)=>`<div class="card"><b>${t}</b>${l.sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="r" style="margin-top:12px"><span>${esc(n)}</span><span>${usd(v)} <small>${pc(v,T)}</small></span></div>${bar(v,T,'var(--acc)')}`).join('')}</div>`;
-  const miles=`<div class="card">${m.next?`<div class="r"><b>Próximo hito ${usd(m.next)}</b><small>Faltan ${usd(m.next-T)}</small></div>${bar(T,m.next,'var(--acc)')}`:'<b>Todos los hitos conseguidos</b>'}</div><div class="grid tiles">${[...S.ms].sort((a,b)=>a-b).map(n=>`<div class="card" ${S.done[n]?'style="border-color:#34d39966;background:#34d39912"':''}><b>${usd(n)}${S.done[n]?' ✓':''}</b><br><small>${S.done[n]?new Date(S.done[n]).toLocaleDateString('es-ES'):'Faltan '+usd(Math.max(0,n-T))}</small></div>`).join('')}</div>`;
-  const ws=S.wallets.map((w,i)=>`<div class="card r"><span><b>${esc(w.label)}</b><br><small>${w.address.slice(0,6)}…${w.address.slice(-4)}${w.at?', '+new Date(w.at).toLocaleString('es-ES'):''}</small></span><span><button data-t="${i}">${w.counting===false?'Excluida':'Incluida'}</button> <button data-d="${i}" aria-label="Eliminar">✕</button></span></div>`).join('');
-  $('out').innerHTML=[hero+`<div class="grid">${dist}${ex('Por red',Object.entries(chains).map(([c,v])=>[NET[c]||c,v]))}</div>`,dist,assets,`<div class="grid">${ex('Por activo',r.assets.filter(a=>a.value).map(a=>[a.symbol,a.value]))}${ex('Por red',Object.entries(chains).map(([c,v])=>[NET[c]||c,v]))}</div>`,miles,ws][tab]||'';
-  if(!S.wallets.length&&tab<5)$('out').innerHTML='<div class="card">Añade tu primera wallet en la pestaña Wallets.</div>';
-  $('form').hidden=tab!==5;$('eye').textContent=S.hide?'Mostrar':'Ocultar';
-  $('nav').innerHTML=TABS.map((n,i)=>`<button data-n="${i}" class="${i===tab?'on':''}">${n}</button>`).join('');
+  const list=S.wallets.filter(w=>!wal||w.address===wal).map(w=>wal?{...w,counting:true}:w);
+  const r=Core.aggregate(list,S.prices),T=r.total,all=Core.aggregate(S.wallets,S.prices),m=Core.milestones(all.total,S.ms,S.done,new Date().toISOString());
+  if(!all.missing&&S.wallets.some(w=>w.at)){S.done=m.done;save()}
+  const prot={},chains={};
+  for(const a of r.assets)for(const p of a.places){
+    chains[p.chainId]=(chains[p.chainId]||0)+p.value;
+    const n=p.via?p.via.split(',')[0]:a.symbol.startsWith('YT-')?'Pendle':'';
+    if(n)(prot[n+'|'+p.chainId]||=[]).push({...p,symbol:a.symbol});
+  }
+  const defi=Object.values(prot).flat().reduce((n,p)=>n+p.value,0);
+  const row=a=>`<details data-id="${esc(a.id)}" ${open.has(a.id)?'open':''}><summary class="t">${ico(a)}<span><b>${esc(a.symbol)}</b><small>${qt(a.qty)}</small></span><span class="px">${a.value&&a.qty?money(a.value/a.qty):'—'}</span><span class="right"><b>${a.value?money(a.value):'Sin valorar'}</b><small>${pc(a.value,T)}</small></span></summary>${a.places.map(p=>`<div class="r sub"><span>${NET[p.chainId]||p.chainId} · ${esc(p.via||p.wallet)}</span><span>${qt(p.qty)}</span></div>`).join('')}</details>`;
+  const head='<div class="t th"><span></span><span>Activo</span><span class="px">Precio</span><span class="right">Valor</span></div>';
+  const cat=(c,max)=>{const l=r.assets.filter(a=>a.cat===c),v=l.reduce((n,a)=>n+a.value,0);return `<section class="card"><div class="r"><h2><i style="background:${COL[c]||'#777'}"></i>${c}</h2><span class="right"><b>${money(v)}</b><small>${pc(v,T)}</small></span></div>${l.length?head+l.slice(0,max).map(row).join(''):'<p class="m">Sin activos en esta categoría.</p>'}</section>`};
+  let acc=0;const seg=CATS.map(c=>{const v=Object.fromEntries(r.categories)[c]||0,from=acc;acc+=T?v/T*100:0;return `${COL[c]} ${from}% ${acc}%`}).join();
+  const alloc=`<section class="card"><h2>Distribución</h2><div class="donut" style="background:conic-gradient(${S.hide||!T?'#262a35 0 100%':seg})"><span>${r.assets.length}<small>activos</small></span></div>${CATS.map(c=>{const v=Object.fromEntries(r.categories)[c]||0;return `<div class="r line"><span><i style="background:${COL[c]}"></i>${c}</span><span class="right"><b>${money(v)}</b><small>${pc(v,T)}</small></span></div>`}).join('')}</section>`;
+  const goal=`<section class="card"><div class="r"><h2>Objetivo</h2><b>${money(S.goal||15000)}</b></div>${meter(all.total,S.goal||15000,'#7b7cff')}<small>${S.hide?'':pc(all.total,S.goal||15000)+' alcanzado'}</small>${m.next?`<div class="r line"><span>Próximo hito</span><b>${money(m.next)}</b></div>${meter(all.total,m.next,'#2ed5a0')}<small>Faltan ${money(m.next-all.total)}</small>`:''}</section>`;
+  const hero=`<section class="hero"><small>Patrimonio neto</small><h1>${usd(T)}</h1><div class="split"><span>En wallet <b>${money(T-defi)}</b></span><span>En DeFi <b>${money(defi)}</b></span></div>${chart()}</section>`;
+  const bars=(t,l)=>`<section class="card"><h2>${t}</h2>${l.sort((a,b)=>b[1]-a[1]).map(([n,v,c])=>`<div class="r line"><span>${esc(n)}</span><span>${money(v)} <small class="in">${pc(v,T)}</small></span></div>${meter(v,T,c||'#7b7cff')}`).join('')}</section>`;
+  const byChain=Object.entries(chains).map(([c,v])=>[NET[c]||c,v,CHAIN[c]]);
+  const protocols=Object.entries(prot).map(([k,l])=>{const[n,c]=k.split('|');return `<section class="card"><div class="r"><h2><i style="background:${CHAIN[c]}"></i>${esc(n)} <small class="in">${NET[c]||c}</small></h2><b>${money(l.reduce((s,p)=>s+p.value,0))}</b></div>${l.map(p=>`<div class="r line"><span><b>${esc(p.symbol)}</b><small>${esc(p.via||'Token de posición')}</small></span><span class="right">${money(p.value)}<small>${qt(p.qty)}</small></span></div>`).join('')}</section>`}).join('')||'<section class="card">No se han detectado posiciones DeFi.</section>';
+  const assets='<div class="seg chips">'+['',...CATS,'Pendiente de revisión'].map(c=>`<button data-f="${c}" class="${c===filter?'on':''}">${c||'Todo'}</button>`).join('')+'</div>'+[...CATS,'Pendiente de revisión'].filter(c=>filter?c===filter:c!=='Pendiente de revisión'||r.assets.some(a=>a.cat===c)).map(c=>cat(c)).join('');
+  const miles=goal+`<div class="tiles">${[...S.ms].sort((a,b)=>a-b).map(n=>`<div class="card ${S.done[n]?'done':''}"><b>${usd(n)}${S.done[n]?' ✓':''}</b><small>${S.done[n]?new Date(S.done[n]).toLocaleDateString('es-ES'):'Faltan '+money(Math.max(0,n-all.total))}</small></div>`).join('')}</div>`;
+  const ws=S.wallets.map((w,i)=>`<section class="card r"><span><b>${esc(w.label)}</b><small>${w.address.slice(0,6)}…${w.address.slice(-4)} · ${money(Core.aggregate([{...w,counting:true}],S.prices).total)}</small></span><span><button data-t="${i}">${w.counting===false?'Excluida':'Incluida'}</button> <button data-d="${i}" aria-label="Eliminar">✕</button></span></section>`).join('');
+  const pick=S.wallets.length>1&&tab<4?'<div class="seg chips">'+[{address:'',label:'Todas las wallets'},...S.wallets].map(w=>`<button data-w="${w.address}" class="${w.address===wal?'on':''}">${esc(w.label)}</button>`).join('')+'</div>':'';
+  $('out').innerHTML=pick+([`<div class="dash"><div>${hero}${CATS.filter(c=>r.assets.some(a=>a.cat===c)).map(c=>cat(c,5)).join('')}</div><aside>${alloc}${goal}${bars('Por red',byChain)}</aside></div>`,assets,protocols,`<div class="two">${alloc}${bars('Por red',[...byChain])}${bars('Por activo',r.assets.filter(a=>a.value).map(a=>[a.symbol,a.value,COL[a.cat]]))}</div>`,miles,ws][tab]);
+  if(!S.wallets.length&&tab<5)$('out').innerHTML='<section class="card"><h2>Añade tu primera wallet</h2><p class="m">Ve a Wallets y pega una dirección pública.</p></section>';
+  $('form').hidden=tab!==5;$('eye').textContent=S.hide?'Mostrar importes':'Ocultar importes';
+  $('nav').innerHTML=TABS.map((n,i)=>`<button data-n="${i}" class="${i===tab?'on':''}"><svg viewBox="0 0 24 24"><path d="${ICON[i]}"/></svg>${n}</button>`).join('');
 }
 async function morpho(address){
   const out=[],SL={1:'ethereum',8453:'base',42161:'arbitrum',10:'optimism',137:'polygon',143:'monad'};
@@ -231,10 +257,10 @@ async function morpho(address){
   return out;
 }
 $('add').onclick=()=>{const c=Core.checkInput($('addr').value);$('err').textContent=c.error||'';if(c.secret)$('addr').value='';if(!c.ok||S.wallets.some(w=>w.address===c.address))return;S.wallets.push({address:c.address,label:$('lab').value.trim()||'Wallet'});$('addr').value=$('lab').value='';save();render();refresh()};
-$('out').onclick=e=>{const{r,t,d,f}=e.target.dataset;if(f!=null)filter=f;else if(r!=null)range=+r;else if(t!=null)S.wallets[t].counting=S.wallets[t].counting===false;else if(d!=null&&confirm('¿Eliminar esta wallet?'))S.wallets.splice(d,1);else return;save();render()};
+$('out').onclick=e=>{const{r,t,d,f,w}=e.target.dataset;if(w!=null)wal=w;else if(f!=null)filter=f;else if(r!=null)range=+r;else if(t!=null)S.wallets[t].counting=S.wallets[t].counting===false;else if(d!=null&&confirm('¿Eliminar esta wallet?'))S.wallets.splice(d,1);else return;save();render()};
 $('out').addEventListener('toggle',e=>{const i=e.target.dataset.id;if(i)e.target.open?open.add(i):open.delete(i)},true);
 $('out').onpointermove=e=>{const c=e.target.closest('.ch');if(!c||!pts.length)return;const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,p=pts.reduce((a,s)=>Math.abs(s.x-x)<Math.abs(a.x-x)?s:a);$('tip').textContent=new Date(p.t).toLocaleString('es-ES')+(S.hide?'':' · '+usd(p.v))};
-$('nav').onclick=e=>{const n=e.target.dataset.n;if(n!=null){tab=+n;render();scrollTo(0,0)}};
+$('nav').onclick=e=>{const n=e.target.closest('button')?.dataset.n;if(n!=null){tab=+n;render();scrollTo(0,0)}};
 $('ms').value=S.ms.join(', ');$('goal').value=S.goal||15000;
 $('ms').onchange=e=>{S.ms=e.target.value.split(/[,;\s]+/).map(Number).filter(n=>n>0);save();render()};
 $('goal').onchange=e=>{S.goal=+e.target.value.replace(/\D/g,'')||15000;save();render()};
