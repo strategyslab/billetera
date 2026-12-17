@@ -25,7 +25,7 @@ input{width:100%;margin:4px 0;cursor:text}[hidden]{display:none}
 <script>(function(g){
 const ZERO='0x0000000000000000000000000000000000000000';
 const V=(cat,issuer,list)=>list.split(' ').map(k=>[k,{cat,issuer}]);
-const SAME={'8453:0x4200000000000000000000000000000000000006':'ETH','1:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2':'ETH','8453:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf':'BTC','143:0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b':'BTC'};
+const SAME={'8453:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82':'SOL','143:0xee8c0e9f1bffb4eb878d8f15f368a02a35481242':'ETH','8453:0x4200000000000000000000000000000000000006':'ETH','1:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2':'ETH','8453:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf':'BTC','143:0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b':'BTC'};
 const VERIFIED=Object.fromEntries([
 ...V('Stablecoins','Circle','143:0x754704bc059f8c67012fed69bc8a327a5aafb603 146:0x29219dd400f2bf60e5a23d13be72b486d4038894'),
 ...V('Metales','Tether','143:0x01bff41798a0bcf287b996046ca68b395dbc1071'),
@@ -48,7 +48,7 @@ function checkInput(s){
 // balances: respuesta de LI.FI; prices: {"cadena:contrato": número}
 function aggregate(wallets,prices){
   const map=new Map();let missing=0;
-  for(const w of wallets.filter(w=>w.counting!==false))for(const t of [...(w.tokens||[]),...(w.defi||[])]){
+  for(const w of wallets.filter(w=>w.counting!==false))for(const t of [...(w.tokens||[]),...(w.defi||[]),...Object.values(w.extra||{}).flat()]){
     const c=t.contract.toLowerCase(),k=t.chainId+':'+c,native=c===ZERO,same=SAME[k],v=same?{cat:'Criptomonedas',issuer:''}:VERIFIED[k];
     const id=same?'native:'+same:native?'native:'+t.symbol:v?v.issuer+':'+t.symbol:k;
     const qty=Number(t.amount)/10**t.decimals;
@@ -80,16 +80,48 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch{}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const usd=n=>S.hide?'••••':n.toLocaleString('es-ES',{style:'currency',currency:'USD'});
-const sig=()=>'v2'+S.wallets.filter(w=>w.counting!==false).map(w=>w.address).sort().join();
+const sig=()=>'v3'+S.wallets.filter(w=>w.counting!==false).map(w=>w.address).sort().join();
 const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error(r.status);return r.json()};
 let busy=false,range=5;
-const SOL=1151111081099710,IDS={[SOL]:'solana',143:'monad',146:'sonic-3'};
-const EXTRA=[[143,'MON','https://rpc.monad.xyz'],[146,'S','https://rpc.soniclabs.com']];
+const SOL=1151111081099710,IDS={[SOL]:'solana',137:'polygon-ecosystem-token',143:'monad',146:'sonic-3'};
+const KNOWN=[[143,'YT-shMON','0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13'],[143,'WETH','0xee8c0e9f1bffb4eb878d8f15f368a02a35481242'],[143,'USDC','0x754704bc059f8c67012fed69bc8a327a5aafb603'],[143,'XAUt0','0x01bff41798a0bcf287b996046ca68b395dbc1071'],[143,'TSLAx','0x8ad3c73f833d3f9a523ab01476625f269aeb7cf0'],[143,'SPCXx','0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28'],[143,'ANTx','0x909369940f22dc1c143ac78753a33f41597138b1'],[8453,'SOL','0x311935cd80b76769bf2ecc9d8ab7635b2139cf82'],[8453,'ANTc','0xb20000000000000000000016e38fd364d271ba28']];
+const URLS={143:'https://rpc.monad.xyz',146:'https://rpc.soniclabs.com',8453:'https://base-rpc.publicnode.com'};
+const pad=x=>BigInt(x).toString(16).padStart(64,'0'),ec=(c,to,data)=>rpc(URLS[c],'eth_call',[{to,data},'latest']),word=(h,i)=>BigInt('0x'+h.slice(2+i*64,66+i*64));
+async function price(c,a){
+  const key=(c===143?'monad:':'base:')+a;
+  try{let p=(await get('https://coins.llama.fi/prices/current/'+key)).coins?.[key]?.price;
+    if(!(p>0))p=+(await get(`https://li.quest/v1/token?chain=${c}&token=${a}`)).priceUSD;
+    if(p>0)S.prices[c+':'+a]=p}catch{}
+}
+const READ={
+  async known(w){const out=[];for(const[c,symbol,a]of KNOWN){
+    const n=BigInt(await ec(c,a,'0x70a08231'+pad(w.address)));
+    const has=(w.tokens||[]).some(t=>t.chainId===c&&t.contract.toLowerCase()===a);
+    if(!n&&!has)continue;await price(c,a);
+    if(!has)out.push({chainId:c,contract:a,symbol,name:symbol,decimals:Number(BigInt(await ec(c,a,'0x313ce567'))),amount:String(n)})}
+    return out},
+  async aave(w){const out=[],spoke='0x17905db0e4a3514467539956c084180616ae7b8d',n=Number(BigInt(await ec(8453,spoke,'0x99806546')));
+    for(let i=0;i<n;i++){
+      const user=pad(i)+pad(w.address),sup=BigInt(await ec(8453,spoke,'0xf1568a89'+user)),debt=BigInt(await ec(8453,spoke,'0x9b7172a6'+user));
+      if(sup===0n&&debt===0n)continue;if(debt>0n)throw Error('deuda');
+      const r=await ec(8453,spoke,'0x77778db3'+pad(i)),a='0x'+r.slice(26,66);
+      await price(8453,a);
+      out.push({chainId:8453,contract:a,symbol:KNOWN.find(k=>k[2]===a)?.[1]||'?',name:'',decimals:Number(word(r,3)),amount:String(sup),via:'Aave v4'})}
+    return out},
+  async sonic(w){const sfc='0xfc00face00000000000000000000000000000000',last=Math.min(Number(BigInt(await ec(146,sfc,'0xc7be95de'))),512),out=[];
+    for(let s=1;s<=last;s+=40){
+      const body=Array.from({length:Math.min(40,last-s+1)},(_,i)=>({jsonrpc:'2.0',id:s+i,method:'eth_call',params:[{to:sfc,data:'0xcfd47663'+pad(w.address)+pad(s+i)},'latest']}));
+      const res=await(await fetch(URLS[146],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)})).json();
+      if(!Array.isArray(res)||res.some(x=>!x.result))throw Error('sonic');
+      for(const x of res)if(BigInt(x.result))out.push({...native(146,'S',18,BigInt(x.result)),via:'Staking, validador '+x.id})}
+    return out}
+};
+const EXTRA=[[137,'POL','https://polygon-bor-rpc.publicnode.com'],[143,'MON','https://rpc.monad.xyz'],[146,'S','https://rpc.soniclabs.com']];
 const NET={1:'Ethereum',10:'Optimism',56:'BNB Chain',137:'Polygon',143:'Monad',146:'Sonic',8453:'Base',42161:'Arbitrum',[SOL]:'Solana'};
 const native=(chainId,symbol,decimals,a)=>({chainId,contract:Core.ZERO,symbol,name:symbol,decimals,amount:String(a)});
 const rpc=async(u,method,params)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(20000)});const d=await r.json();if(d.result==null)throw Error('rpc');return d.result};
 async function refresh(){
-  if(busy||!S.wallets.length)return;busy=true;$('st').textContent='Actualizando';let ok=true;
+  if(busy||!S.wallets.length)return;busy=true;$('st').textContent='Actualizando';let ok=true;const fails=new Set();
   for(const w of S.wallets)if(!w.address.startsWith('0x'))try{
     const n=await rpc('https://solana-rpc.publicnode.com','getBalance',[w.address]);
     w.tokens=[native(SOL,'SOL',9,n.value)];w.at=Date.now();
@@ -106,7 +138,8 @@ async function refresh(){
     }
     w.tokens=next;w.at=Date.now();
   }catch{ok=false}
-  for(const w of S.wallets)if(w.address.startsWith('0x'))try{w.defi=await morpho(w.address)}catch{ok=false}
+  for(const w of S.wallets)if(w.address.startsWith('0x'))try{w.defi=await morpho(w.address)}catch{ok=false;fails.add('Morpho')}
+  for(const w of S.wallets)if(w.address.startsWith('0x'))for(const[n,f]of Object.entries(READ))try{const l=await f(w);(w.extra||={})[n]=l}catch{ok=false;fails.add({known:'tokens',aave:'Aave v4',sonic:'staking Sonic'}[n])}
   try{
     const d=await get('https://coins.llama.fi/prices/current/'+Object.values(IDS).map(i=>'coingecko:'+i).join());
     for(const[c,i]of Object.entries(IDS)){const p=d.coins?.['coingecko:'+i]?.price;if(p>0)S.prices[c+':'+Core.ZERO]=p;else ok=false}
@@ -117,9 +150,9 @@ async function refresh(){
       if(t.logoURI&&S.wallets.some(w=>[...(w.tokens||[]),...(w.defi||[])].some(x=>x.chainId===c&&x.contract.toLowerCase()===t.address.toLowerCase()))){const n=t.address.toLowerCase()===Core.ZERO;(S.logos||={})[n?'native:'+t.symbol:k]=t.logoURI}}
   }catch{ok=false}
   const r=Core.aggregate(S.wallets,S.prices);
-  if(ok&&!r.missing){S.snaps.push({t:Date.now(),v:r.total,sig:sig()});S.snaps=S.snaps.slice(-2000)}
+  if(ok){S.snaps.push({t:Date.now(),v:r.total,sig:sig()});S.snaps=S.snaps.slice(-2000)}
   busy=false;save();render();
-  $('st').textContent=ok&&!r.missing?'Live':'Error parcial: se conserva el último dato válido';
+  $('st').textContent=ok?(r.missing?'Live, '+r.missing+' sin precio':'Live'):'Error parcial'+(fails.size?' en '+[...fails].join(', '):'')+': se conserva el último dato válido';
 }
 const COL={Criptomonedas:'#8b5cf6','Acciones tokenizadas':'#22b8d6',Stablecoins:'#34d399',Metales:'#eab308'};
 const TABS=['Resumen','Distribución','Activos','Exposición','Hitos','Wallets'],open=new Set();let tab=0,pts=[];
