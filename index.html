@@ -17,16 +17,19 @@ h1{font-size:clamp(40px,7vw,60px);margin:0;font-weight:800;letter-spacing:-.03em
 details{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;padding:12px 0}.grow{flex:1;min-width:0}.right{text-align:right}
 .ch{position:relative;touch-action:pan-y}.ch svg{width:100%;height:260px;display:block}.tip{position:absolute;top:0;left:0;font-size:13px}
 .seg button{border:0;background:none;color:var(--mut)}.seg .on{background:var(--line);color:var(--ink)}
-input{width:100%;margin:4px 0;cursor:text}[hidden]{display:none}
+input{width:100%;margin:4px 0;cursor:text}.chips{display:flex;gap:8px;overflow-x:auto}.chips button{white-space:nowrap}.chips .on{background:var(--acc);border-color:var(--acc)}
+[hidden]{display:none}
 </style>
 <nav id="nav"></nav><div class="page"><div class="r"><small id="st" role="status">Pendiente</small><span><button id="eye">Ocultar</button> <button id="ref">Actualizar</button></span></div>
 <main id="out"></main>
-<div id="form" hidden class="card"><b>Añadir wallet</b><input id="addr" placeholder="Dirección pública (EVM o Solana)" autocomplete="off"><input id="lab" placeholder="Nombre"><button id="add">Añadir wallet</button><p id="err" role="alert"></p><label>Objetivo en dólares<input id="goal" inputmode="numeric"></label><label>Hitos separados por comas<input id="ms"></label></div></div>
+<div id="form" hidden class="card"><b>Añadir wallet</b><input id="addr" placeholder="Dirección pública (EVM o Solana)" autocomplete="off"><input id="lab" placeholder="Nombre"><button id="add">Añadir wallet</button><p id="err" role="alert"></p><label>Objetivo en dólares<input id="goal" inputmode="numeric"></label><label>Hitos separados por comas<input id="ms"></label><h2>Tus datos</h2><button id="csv">Exportar activos (CSV)</button> <button id="bak">Guardar copia</button> <label>Restaurar copia<input id="res" type="file" accept=".json"></label></div></div>
 <script>(function(g){
 const ZERO='0x0000000000000000000000000000000000000000';
-const V=(cat,issuer,list)=>list.split(' ').map(k=>[k,{cat,issuer}]);
+const V=(cat,issuer,list)=>list.split(' ').map(k=>[k.toLowerCase(),{cat,issuer}]);
 const SAME={'8453:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82':'SOL','143:0xee8c0e9f1bffb4eb878d8f15f368a02a35481242':'ETH','8453:0x4200000000000000000000000000000000000006':'ETH','1:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2':'ETH','8453:0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf':'BTC','143:0xd18b7ec58cdf4876f6afebd3ed1730e4ce10414b':'BTC'};
 const VERIFIED=Object.fromEntries([
+...V('Stablecoins','Circle','1151111081099710:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'),
+...V('Criptomonedas','Bonk','1151111081099710:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'),
 ...V('Stablecoins','Circle','143:0x754704bc059f8c67012fed69bc8a327a5aafb603 146:0x29219dd400f2bf60e5a23d13be72b486d4038894'),
 ...V('Metales','Tether','143:0x01bff41798a0bcf287b996046ca68b395dbc1071'),
 ...V('Criptomonedas','Pendle','143:0xc22efd9bfe13bda11743c7cd90cf0b34ee471c13'),
@@ -80,7 +83,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch{}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const usd=n=>S.hide?'••••':n.toLocaleString('es-ES',{style:'currency',currency:'USD'});
-const sig=()=>'v3'+S.wallets.filter(w=>w.counting!==false).map(w=>w.address).sort().join();
+const sig=()=>'v4'+S.wallets.filter(w=>w.counting!==false).map(w=>w.address).sort().join();
 const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error(r.status);return r.json()};
 let busy=false,range=5;
 const SOL=1151111081099710,IDS={[SOL]:'solana',137:'polygon-ecosystem-token',143:'monad',146:'sonic-3'};
@@ -94,6 +97,14 @@ async function price(c,a){
     if(p>0)S.prices[c+':'+a]=p}catch{}
 }
 const READ={
+  async monad(w){const sc='0x0000000000000000000000000000000000001000',ids=[],out=[];let start=0n,done=false;
+    for(let i=0;i<10&&!done;i++){const r=await ec(143,sc,'0x4fd66050'+pad(w.address)+pad(start));
+      done=word(r,0)!==0n;start=word(r,1);for(let j=0;j<Number(word(r,3));j++)ids.push(word(r,4+j))}
+    if(!done)throw Error('monad');
+    for(const id of ids){const r=await ec(143,sc,'0x573c1ce0'+pad(id)+pad(w.address));
+      const q=word(r,0)+word(r,2)+word(r,3)+word(r,4);
+      if(q)out.push({...native(143,'MON',18,q),via:'Staking, validador '+id})}
+    return out},
   async known(w){const out=[];for(const[c,symbol,a]of KNOWN){
     const n=BigInt(await ec(c,a,'0x70a08231'+pad(w.address)));
     const has=(w.tokens||[]).some(t=>t.chainId===c&&t.contract.toLowerCase()===a);
@@ -124,7 +135,16 @@ async function refresh(){
   if(busy||!S.wallets.length)return;busy=true;$('st').textContent='Actualizando';let ok=true;const fails=new Set();
   for(const w of S.wallets)if(!w.address.startsWith('0x'))try{
     const n=await rpc('https://solana-rpc.publicnode.com','getBalance',[w.address]);
-    w.tokens=[native(SOL,'SOL',9,n.value)];w.at=Date.now();
+    const list=[native(SOL,'SOL',9,n.value)];
+    for(const programId of['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']){
+      const res=await rpc('https://solana-rpc.publicnode.com','getTokenAccountsByOwner',[w.address,{programId},{encoding:'jsonParsed'}]);
+      for(const{account}of res.value){const{mint,tokenAmount:q}=account.data.parsed.info;
+        if(q.amount==='0'||q.decimals===0)continue;
+        const key='solana:'+mint,p=(await get('https://coins.llama.fi/prices/current/'+key)).coins?.[key];
+        if(p?.price>0)S.prices[SOL+':'+mint.toLowerCase()]=p.price;
+        list.push({chainId:SOL,contract:mint,symbol:p?.symbol||mint.slice(0,4),name:'',decimals:q.decimals,amount:q.amount})}
+    }
+    w.tokens=list;w.at=Date.now();
   }catch{ok=false}
   else try{
     const d=await get('https://li.quest/v1/wallets/'+w.address+'/balances');
@@ -139,7 +159,7 @@ async function refresh(){
     w.tokens=next;w.at=Date.now();
   }catch{ok=false}
   for(const w of S.wallets)if(w.address.startsWith('0x'))try{w.defi=await morpho(w.address)}catch{ok=false;fails.add('Morpho')}
-  for(const w of S.wallets)if(w.address.startsWith('0x'))for(const[n,f]of Object.entries(READ))try{const l=await f(w);(w.extra||={})[n]=l}catch{ok=false;fails.add({known:'tokens',aave:'Aave v4',sonic:'staking Sonic'}[n])}
+  for(const w of S.wallets)if(w.address.startsWith('0x'))for(const[n,f]of Object.entries(READ))try{const l=await f(w);(w.extra||={})[n]=l}catch{ok=false;fails.add({monad:'staking Monad',known:'tokens',aave:'Aave v4',sonic:'staking Sonic'}[n])}
   try{
     const d=await get('https://coins.llama.fi/prices/current/'+Object.values(IDS).map(i=>'coingecko:'+i).join());
     for(const[c,i]of Object.entries(IDS)){const p=d.coins?.['coingecko:'+i]?.price;if(p>0)S.prices[c+':'+Core.ZERO]=p;else ok=false}
@@ -155,6 +175,7 @@ async function refresh(){
   $('st').textContent=ok?(r.missing?'Live, '+r.missing+' sin precio':'Live'):'Error parcial'+(fails.size?' en '+[...fails].join(', '):'')+': se conserva el último dato válido';
 }
 const COL={Criptomonedas:'#8b5cf6','Acciones tokenizadas':'#22b8d6',Stablecoins:'#34d399',Metales:'#eab308'};
+const CATS=Object.keys(COL);let filter='';
 const TABS=['Resumen','Distribución','Activos','Exposición','Hitos','Wallets'],open=new Set();let tab=0,pts=[];
 const qt=n=>S.hide?'••••':n.toLocaleString('es-ES',{maximumSignificantDigits:6});
 const pc=(v,t)=>S.hide||!t?'':(v/t*100).toFixed(1).replace('.',',')+' %';
@@ -175,9 +196,10 @@ function render(){
   if(!r.missing&&S.wallets.some(w=>w.at)){S.done=m.done;save()}
   const logo=a=>a.logo||S.logos?.[a.id]||'';
   const hero=`<div class="card"><small>Patrimonio total</small><h1>${usd(T)}</h1><div class="r"><span>Objetivo ${usd(S.goal||15000)}</span><small>${pc(T,S.goal||15000)}</small></div>${bar(Math.min(T,S.goal||15000),S.goal||15000,'var(--acc)')}${chart()}</div>`;
-  const dist=`<div class="card"><h2 style="margin-top:0">Distribución</h2><div class="bar">${S.hide?'':r.categories.map(([n,v])=>`<i style="width:${v/T*100}%;background:${COL[n]}"></i>`).join('')}</div>${r.categories.map(([n,v])=>`<div class="r" style="padding:8px 0"><span><b style="color:${COL[n]}">●</b> ${n}</span><span>${usd(v)} <small>${pc(v,T)}</small></span></div>`).join('')}</div>`;
+  const dist=`<div class="card"><h2 style="margin-top:0">Distribución</h2><div class="bar">${S.hide?'':r.categories.map(([n,v])=>`<i style="width:${v/T*100}%;background:${COL[n]}"></i>`).join('')}</div>${CATS.map(n=>[n,Object.fromEntries(r.categories)[n]||0]).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="r" style="padding:8px 0"><span><b style="color:${COL[n]}">●</b> ${n}</span><span>${usd(v)} <small>${pc(v,T)}</small></span></div>`).join('')}</div>`;
   const row=a=>`<details data-id="${esc(a.id)}" ${open.has(a.id)?'open':''}><summary class="r">${ico(a.symbol,logo(a))}<span class="grow"><b>${esc(a.symbol)}</b><br><small>${qt(a.qty)}</small></span><span class="right"><b>${a.value?usd(a.value):'Sin valorar'}</b><br><small>${pc(a.value,T)}</small></span></summary>${a.places.map(p=>`<div class="r m" style="padding:4px 0 8px 52px"><span>${NET[p.chainId]||p.chainId}, ${esc(p.via||p.wallet)}</span><span>${qt(p.qty)}</span></div>`).join('')}</details>`;
-  const assets=[...r.categories.map(c=>c[0]),'Pendiente de revisión'].map(c=>{const l=r.assets.filter(a=>a.cat===c);return l.length?`<div class="card"><b style="color:${COL[c]||'var(--mut)'}">●</b> <b>${c}</b>${l.map(row).join('')}</div>`:''}).join('');
+  const assets='<div class="chips">'+['',...CATS,'Pendiente de revisión'].map(c=>`<button data-f="${c}" class="${c===filter?'on':''}">${c||'Todo'}</button>`).join('')+'</div>'+[...CATS,'Pendiente de revisión'].filter(c=>!filter||c===filter).map(c=>{const l=r.assets.filter(a=>a.cat===c),v=l.reduce((n,a)=>n+a.value,0);if(c==='Pendiente de revisión'&&!l.length&&!filter)return'';
+    return `<div class="card"><div class="r"><span><b style="color:${COL[c]||'var(--mut)'}">●</b> <b>${c}</b> <small>${l.length}</small></span><span><b>${usd(v)}</b> <small>${pc(v,T)}</small></span></div>${l.map(row).join('')||'<p class="m">Sin activos en esta categoría.</p>'}</div>`}).join('');
   const chains={};for(const a of r.assets)for(const p of a.places)chains[p.chainId]=(chains[p.chainId]||0)+p.value;
   const ex=(t,l)=>`<div class="card"><b>${t}</b>${l.sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="r" style="margin-top:12px"><span>${esc(n)}</span><span>${usd(v)} <small>${pc(v,T)}</small></span></div>${bar(v,T,'var(--acc)')}`).join('')}</div>`;
   const miles=`<div class="card">${m.next?`<div class="r"><b>Próximo hito ${usd(m.next)}</b><small>Faltan ${usd(m.next-T)}</small></div>${bar(T,m.next,'var(--acc)')}`:'<b>Todos los hitos conseguidos</b>'}</div><div class="grid tiles">${[...S.ms].sort((a,b)=>a-b).map(n=>`<div class="card" ${S.done[n]?'style="border-color:#34d39966;background:#34d39912"':''}><b>${usd(n)}${S.done[n]?' ✓':''}</b><br><small>${S.done[n]?new Date(S.done[n]).toLocaleDateString('es-ES'):'Faltan '+usd(Math.max(0,n-T))}</small></div>`).join('')}</div>`;
@@ -209,13 +231,19 @@ async function morpho(address){
   return out;
 }
 $('add').onclick=()=>{const c=Core.checkInput($('addr').value);$('err').textContent=c.error||'';if(c.secret)$('addr').value='';if(!c.ok||S.wallets.some(w=>w.address===c.address))return;S.wallets.push({address:c.address,label:$('lab').value.trim()||'Wallet'});$('addr').value=$('lab').value='';save();render();refresh()};
-$('out').onclick=e=>{const{r,t,d}=e.target.dataset;if(r!=null)range=+r;else if(t!=null)S.wallets[t].counting=S.wallets[t].counting===false;else if(d!=null&&confirm('¿Eliminar esta wallet?'))S.wallets.splice(d,1);else return;save();render()};
+$('out').onclick=e=>{const{r,t,d,f}=e.target.dataset;if(f!=null)filter=f;else if(r!=null)range=+r;else if(t!=null)S.wallets[t].counting=S.wallets[t].counting===false;else if(d!=null&&confirm('¿Eliminar esta wallet?'))S.wallets.splice(d,1);else return;save();render()};
 $('out').addEventListener('toggle',e=>{const i=e.target.dataset.id;if(i)e.target.open?open.add(i):open.delete(i)},true);
 $('out').onpointermove=e=>{const c=e.target.closest('.ch');if(!c||!pts.length)return;const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,p=pts.reduce((a,s)=>Math.abs(s.x-x)<Math.abs(a.x-x)?s:a);$('tip').textContent=new Date(p.t).toLocaleString('es-ES')+(S.hide?'':' · '+usd(p.v))};
 $('nav').onclick=e=>{const n=e.target.dataset.n;if(n!=null){tab=+n;render();scrollTo(0,0)}};
 $('ms').value=S.ms.join(', ');$('goal').value=S.goal||15000;
 $('ms').onchange=e=>{S.ms=e.target.value.split(/[,;\s]+/).map(Number).filter(n=>n>0);save();render()};
 $('goal').onchange=e=>{S.goal=+e.target.value.replace(/\D/g,'')||15000;save();render()};
+const down=(name,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()};
+$('csv').onclick=()=>down('activos.csv','activo;categoria;cantidad;valor_usd\n'+Core.aggregate(S.wallets,S.prices).assets.map(a=>[a.symbol.replace(/^[=+\-@]|[;\r\n]/g,''),a.cat,a.qty,a.value.toFixed(2)].join(';')).join('\n'));
+$('bak').onclick=()=>down('billetera-copia.json',JSON.stringify(S));
+$('res').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());
+  if(!Array.isArray(d.wallets)||!d.wallets.every(w=>Core.checkInput(w.address).ok))throw 0;
+  S.wallets=d.wallets.map(w=>({address:w.address,label:String(w.label),counting:w.counting}));S.ms=(d.ms||S.ms).map(Number);S.goal=+d.goal||15000;save();location.reload()}catch{$('err').textContent='La copia no es válida.'}};
 $('eye').onclick=()=>{S.hide=!S.hide;save();render()};$('ref').onclick=refresh;
 render();refresh();setInterval(refresh,300000);
 </script></html>
