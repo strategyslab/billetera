@@ -48,8 +48,13 @@ input{background:var(--card)}.done{border-color:#2ed5a077;box-shadow:inset 0 1px
 .add{align-items:center;justify-content:center;text-align:center}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
 @media(prefers-reduced-transparency:reduce){.card,.hero,nav,.seg{background:var(--inner);backdrop-filter:none}}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);max-width:46vw}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#f2b93b;flex:none}.pill.good::before{background:#2ed5a0;box-shadow:0 0 8px #2ed5a0}.pill.bad::before{background:#ff6b7a}
+.ver{position:fixed;right:10px;bottom:4px;font-size:10px;color:var(--mut);opacity:.7;z-index:4;pointer-events:none}
+.page>.r{flex-wrap:wrap;margin-bottom:14px}
+@media(max-width:620px){.page>.r{display:grid;grid-template-columns:1fr auto auto auto;gap:6px}.page>.r button{min-height:38px;padding:6px 10px;font-size:12px}.page>.r span:last-child{display:contents}.pill{max-width:none;padding:6px 10px;font-size:11px}.hero .seg button{padding:6px 0;min-width:0;font-size:13px}.hero{padding:18px}.hero .seg{overflow:visible}}
 </style>
-<nav id="nav"></nav><div class="page"><div class="r"><small id="st" role="status">Pendiente</small><span><button id="theme"></button> <button id="eye">Ocultar</button> <button id="ref">Actualizar</button></span></div>
+<span class="ver">v6 · diseño cristal</span><nav id="nav"></nav><div class="page"><div class="r"><span class="pill" id="st" role="status">Pendiente</span><span><button id="theme"></button> <button id="eye">Ocultar</button> <button id="ref">Actualizar</button></span></div>
 <main id="out"></main>
 <div id="form" hidden class="card"><b>Añadir wallet</b><input id="addr" placeholder="Dirección pública (EVM o Solana)" autocomplete="off"><input id="lab" placeholder="Nombre"><button id="add">Añadir wallet</button><p id="err" role="alert"></p><label>Objetivo en dólares<input id="goal" inputmode="numeric"></label><label>Hitos separados por comas<input id="ms"></label><h2>Tus datos</h2><button id="csv">Exportar activos (CSV)</button> <button id="bak">Guardar copia</button> <label>Restaurar copia<input id="res" type="file" accept=".json"></label></div></div>
 <script>(function(g){
@@ -161,7 +166,7 @@ const NET={1:'Ethereum',10:'Optimism',56:'BNB Chain',137:'Polygon',143:'Monad',1
 const native=(chainId,symbol,decimals,a)=>({chainId,contract:Core.ZERO,symbol,name:symbol,decimals,amount:String(a)});
 const rpc=async(u,method,params)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(20000)});const d=await r.json();if(d.result==null)throw Error('rpc');return d.result};
 async function refresh(){
-  if(busy||!S.wallets.length)return;busy=true;$('st').textContent='Actualizando';let ok=true;const fails=new Set();
+  if(busy||!S.wallets.length)return;busy=true;$('st').className='pill';$('st').textContent='Actualizando';let ok=true;const fails=new Set();
   for(const w of S.wallets)if(!w.address.startsWith('0x'))try{
     const n=await rpc('https://solana-rpc.publicnode.com','getBalance',[w.address]);
     const list=[native(SOL,'SOL',9,n.value)];
@@ -201,7 +206,7 @@ async function refresh(){
   const r=Core.aggregate(S.wallets,S.prices);
   if(ok){S.snaps.push({t:Date.now(),v:r.total,sig:sig()});S.snaps=S.snaps.slice(-2000)}
   busy=false;save();render();
-  $('st').textContent=ok?(r.missing?'Live, '+r.missing+' sin precio':'Live'):'Error parcial'+(fails.size?' en '+[...fails].join(', '):'')+': se conserva el último dato válido';
+  $('st').className='pill '+(ok?'good':'bad');$('st').title=fails.size?'Fallo en: '+[...fails].join(', '):'';$('st').textContent=ok?(r.missing?'Live, '+r.missing+' sin precio':'Live'):'Datos parciales'+(fails.size?' ('+fails.size+')':'');
 }
 const COL={Criptomonedas:'#7b7cff','Acciones tokenizadas':'#2fc4e8',Stablecoins:'#2ed5a0',Metales:'#f2b93b'};
 const CATS=Object.keys(COL);let filter='',wal='';
@@ -231,7 +236,7 @@ function chart(){
   <div class="ch"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Evolución del patrimonio"><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".25"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>${[0,150,300].map(y=>`<path d="M0 ${y}H1000" style="stroke:var(--gl)" vector-effect="non-scaling-stroke"/>`).join('')}<polygon fill="url(#g)" points="0,300 ${line} 1000,300"/><polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${line}"/></svg>${S.hide?'':`<span style="top:0">${usd(hi)}</span><span style="bottom:0">${usd(lo)}</span>`}</div><div class="r m axis"><span>${when(t0)}</span><span>${when(t0+w/2)}</span><span>${when(t0+w)}</span></div>${seg}`;
 }
 const LOGO={BTC:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#f7931a"/><text x="16" y="23" text-anchor="middle" font-size="21" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">₿</text></svg>',ETH:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#627eea"/><path fill="#fff" d="M16 5l-6.5 10.9 6.500 3.900 6.500-3.900z"/><path fill="#fff" fill-opacity=".7" d="M16 21.200l-6.500-3.900L16 27l6.500-9.700z"/></svg>'},WN={BTC:'Bitcoin',ETH:'Ethereum'};
-const THN={auto:'Tema: auto',light:'Tema: claro',dark:'Tema: oscuro'};
+const THN={auto:'Auto',light:'Claro',dark:'Oscuro'};
 function theme(){const t=S.theme==='light'||S.theme==='dark'?S.theme:(globalThis.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;$('theme').textContent=THN[S.theme||'auto']}
 function widgets(all){
   const W=S.widgets||=[{sym:'BTC',goal:1},{sym:'ETH',goal:1}];
@@ -269,7 +274,7 @@ function render(){theme();
   const pick=S.wallets.length>1&&tab<4?'<div class="seg chips">'+[{address:'',label:'Todas las wallets'},...S.wallets].map(w=>`<button data-w="${w.address}" class="${w.address===wal?'on':''}">${esc(w.label)}</button>`).join('')+'</div>':'';
   $('out').innerHTML=pick+([`<div class="dash"><div>${hero}${wid}${stats}${CATS.filter(c=>r.assets.some(a=>a.cat===c)).map(c=>cat(c,5)).join('')}</div><aside>${alloc}${goal}${bars('Por red',byChain)}</aside></div>`,assets,protocols,`<div class="two">${alloc}${bars('Por red',[...byChain])}${bars('Por activo',r.assets.filter(a=>a.value).map(a=>[a.symbol,a.value,COL[a.cat]]))}</div>`,miles,ws][tab]);
   if(!S.wallets.length&&tab<5)$('out').innerHTML='<section class="card"><h2>Añade tu primera wallet</h2><p class="m">Ve a Wallets y pega una dirección pública.</p></section>';
-  $('form').hidden=tab!==5;$('eye').textContent=S.hide?'Mostrar importes':'Ocultar importes';
+  $('form').hidden=tab!==5;$('eye').textContent=S.hide?'Mostrar':'Ocultar';
   $('nav').innerHTML=TABS.map((n,i)=>`<button data-n="${i}" class="${i===tab?'on':''}"><svg viewBox="0 0 24 24"><path d="${ICON[i]}"/></svg>${n}</button>`).join('');
 }
 async function morpho(address){
